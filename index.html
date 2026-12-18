@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#fff1f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Unser Space" />
+  <title>Unser Space – Süße Paar-App</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            doodle: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            soft: '0 12px 32px -12px rgba(244, 63, 94, 0.16), 0 4px 14px -4px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #ffe4e6 0%, #fff7ed 45%, #fce7f3 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.5)); }
+      50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.65)); }
+    }
+    .flame-anim { animation: flicker 2.2s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .doodle-sticker {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .doodle-sticker:hover {
+      transform: scale(1.06) rotate(0deg) !important;
+      z-index: 20;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      animation: confettiFall 2.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .app-shell { max-width: 430px; min-height: 100dvh; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center">
+
+  <!-- LOGIN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-rose-100 via-orange-50 to-pink-100">
+    <div class="w-full max-w-sm bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-soft border border-white p-6 pop-in">
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center shadow-lg mb-3">
+          <span class="text-3xl flame-anim">🔥</span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900">Unser Space</h1>
+        <p class="text-sm text-slate-500 mt-1">Euer privater Ort für Filme, Dates &amp; Erinnerungen.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Wer bist du?</label>
+          <div class="grid grid-cols-2 gap-2" id="loginRolePicker">
+            <button type="button" data-role="dude" class="role-btn py-2.5 px-3 rounded-2xl border-2 border-sky-400 bg-sky-50 text-sky-800 font-bold text-sm transition">
+              💙 Dude (Blau)
+            </button>
+            <button type="button" data-role="girl" class="role-btn py-2.5 px-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 font-bold text-sm transition">
+              🩷 Mädchen (Rosa)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="coupleCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Paar-Code</label>
+          <input id="coupleCodeInput" type="text" required autocomplete="off" value="paerchen100"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-rose-400 outline-none text-base font-semibold" />
+        </div>
+
+        <div>
+          <label for="coupleNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">Eure Namen (optional)</label>
+          <input id="coupleNameInput" type="text" placeholder="z. B. Leon &amp; Mia"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-rose-400 outline-none text-sm font-medium" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
+          Space öffnen 💕
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- HAUPT-APP -->
+  <main id="appContainer" class="app-shell w-full px-3.5 py-3.5 flex flex-col gap-3.5 hidden">
+    <!-- Header -->
+    <header class="w-full bg-white/95 rounded-[1.5rem] shadow-soft border border-white px-4 py-3 flex items-center justify-between gap-2">
+      <button id="openDateSettingsBtn" type="button" class="flex items-center gap-3 text-left min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
+          <span class="text-2xl flame-anim">🔥</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5 leading-none">
+            <span id="daysCounter" class="text-2xl font-extrabold text-slate-900">100</span>
+            <span class="text-sm font-bold text-rose-500">Tage</span>
+          </div>
+          <p id="coupleSubtitle" class="text-[11px] font-medium text-slate-400 truncate mt-0.5">Tippen zum Bearbeiten</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="toggleRoleBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95">
+          💙 Dude
+        </button>
+        <button id="openSettingsBtn" type="button" aria-label="Einstellungen" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center active:scale-95">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Kalender -->
+    <section class="flex-1 bg-white/95 rounded-[2rem] shadow-soft border border-white p-4 flex flex-col justify-between min-h-[340px]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 id="calendarMonthLabel" class="text-lg font-extrabold text-slate-900 leading-tight">Dezember 2026</h2>
+          <p class="text-[11px] font-medium text-slate-400">Blau = Dude · Rosa = Mädchen · Lila = Beide</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="prevMonthBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold">‹</button>
+          <button id="nextMonthBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold">›</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 uppercase mb-1.5">
+        <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+      </div>
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 flex-1"></div>
+    </section>
+
+    <!-- 2x2 Raster -->
+    <nav class="grid grid-cols-2 gap-3 pb-1">
+      <button id="openMoviesDoodleBtn" type="button" class="bg-gradient-to-br from-rose-500 to-pink-500 text-white rounded-[1.5rem] p-4 shadow-lg flex flex-col items-start justify-between min-h-[94px] active:scale-[0.97] transition text-left">
+        <span class="text-2xl leading-none">🎬</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Filme</div>
+          <div id="movieCountBadge" class="text-[11px] text-rose-100 mt-0.5">0 im Pool</div>
+        </div>
+      </button>
+
+      <button id="openMovieWheelBtn" type="button" class="bg-gradient-to-br from-orange-500 to-amber-500 text-white rounded-[1.5rem] p-4 shadow-lg flex flex-col items-start justify-between min-h-[94px] active:scale-[0.97] transition text-left">
+        <span class="text-2xl leading-none">🎡</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Film-Rad</div>
+          <div class="text-[11px] text-orange-100 mt-0.5">Zufällig drehen</div>
+        </div>
+      </button>
+
+      <button id="openDatesDoodleBtn" type="button" class="bg-gradient-to-br from-violet-500 to-purple-500 text-white rounded-[1.5rem] p-4 shadow-lg flex flex-col items-start justify-between min-h-[94px] active:scale-[0.97] transition text-left">
+        <span class="text-2xl leading-none">💡</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Date-Ideen</div>
+          <div id="dateCountBadge" class="text-[11px] text-violet-100 mt-0.5">0 im Pool</div>
+        </div>
+      </button>
+
+      <button id="openDateWheelBtn" type="button" class="bg-gradient-to-br from-teal-500 to-emerald-500 text-white rounded-[1.5rem] p-4 shadow-lg flex flex-col items-start justify-between min-h-[94px] active:scale-[0.97] transition text-left">
+        <span class="text-2xl leading-none">🎲</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Date-Rad</div>
+          <div class="text-[11px] text-teal-100 mt-0.5">Was machen wir?</div>
+        </div>
+      </button>
+    </nav>
+  </main>
+
+  <!-- DOODLE MODAL -->
+  <div id="doodleModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] pop-in">
+      <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-100">
+        <div>
+          <h3 id="doodleModalTitle" class="text-xl font-extrabold text-slate-900">🎬 Film-Pool</h3>
+          <p class="text-xs text-slate-400">Tippe auf × zum Löschen</p>
+        </div>
+        <button data-close="doodleModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form id="doodleAddForm" class="px-5 py-3 bg-slate-50/70 flex gap-2 border-b border-slate-100">
+        <input id="doodleNewInput" type="text" maxlength="40" placeholder="Neuen Eintrag dazuschreiben..."
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 outline-none text-sm font-medium" />
+        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shrink-0">+ Rein</button>
+      </form>
+
+      <div id="doodleCloud" class="p-5 overflow-y-auto custom-scroll flex flex-wrap items-center justify-center gap-3 min-h-[220px] bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px]"></div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-white flex justify-between items-center">
+        <span id="doodleFooterCount" class="text-xs font-semibold text-slate-400">0 Einträge</span>
+        <button id="jumpToWheelFromDoodleBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold shadow">🎡 Direkt drehen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHEEL MODAL -->
+  <div id="wheelModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3">
+    <div class="relative w-full max-w-[400px] bg-white rounded-[2rem] shadow-2xl p-5 flex flex-col items-center overflow-hidden pop-in">
+      <div id="confettiLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div class="w-full flex items-center justify-between mb-3 relative z-10">
+        <div>
+          <h3 id="wheelModalTitle" class="text-xl font-extrabold text-slate-900">🎡 Film-Rad</h3>
+          <p class="text-xs text-slate-400">Das Schicksal entscheidet!</p>
+        </div>
+        <button data-close="wheelModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="relative w-[270px] h-[270px] my-2 flex items-center justify-center">
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#0f172a"><path d="M12 21L4 5h16l-8 16z"/></svg>
+        </div>
+        <canvas id="wheelCanvas" width="320" height="320" class="w-full h-full rounded-full shadow-lg border-4 border-white"></canvas>
+      </div>
+
+      <div id="wheelWinnerBox" class="w-full mt-2 px-4 py-3 rounded-2xl bg-rose-50 border border-rose-100 text-center min-h-[58px] flex flex-col items-center justify-center">
+        <span class="text-xs font-semibold text-rose-500 uppercase tracking-wider">Ergebnis</span>
+        <span id="wheelWinnerText" class="text-base font-extrabold text-slate-900">Tippe auf „Drehen“!</span>
+      </div>
+
+      <button id="spinWheelBtn" type="button" class="w-full mt-3.5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-extrabold text-base shadow-lg relative z-10">
+        🎡 Jetzt drehen!
+      </button>
+    </div>
+  </div>
+
+  <!-- DAY MODAL (Mehrere Pläne, Uhrzeit, Wer-Badge, eigene Themen) -->
+  <div id="dayModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[410px] bg-white rounded-[2rem] shadow-2xl p-5 max-h-[90dvh] flex flex-col pop-in">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h3 id="dayModalTitle" class="text-lg font-extrabold text-slate-900">Tag planen</h3>
+          <p id="dayModalSubtitle" class="text-xs text-slate-400">Alle Pläne für diesen Tag</p>
+        </div>
+        <button data-close="dayModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Scrollbarer Inhalt: Bisherige Pläne + Neuer Plan -->
+      <div class="overflow-y-auto custom-scroll pr-0.5 space-y-4 flex-1">
+        <!-- Bisherige Einträge -->
+        <div>
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 ml-0.5">Geplant an diesem Tag</h4>
+          <div id="dayEntriesList" class="space-y-2"></div>
+        </div>
+
+        <!-- Trennlinie -->
+        <div class="border-t border-slate-100 pt-3">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 ml-0.5">Neuen Plan hinzufügen</h4>
+            <span id="dayActiveRolePill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border"></span>
+          </div>
+
+          <!-- Themenauswahl -->
+          <div id="topicSelector" class="grid grid-cols-2 gap-2 mb-3 max-h-36 overflow-y-auto custom-scroll"></div>
+
+          <!-- Eigenes Thema erstellen -->
+          <div class="flex gap-2 mb-3">
+            <input id="newTopicEmoji" type="text" maxlength="4" placeholder="⚽" class="w-12 px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm outline-none focus:border-rose-300" />
+            <input id="newTopicLabel" type="text" maxlength="20" placeholder="Neues Thema (z. B. Fußball)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-rose-300" />
+            <button id="addTopicBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500 text-white text-xs font-bold shrink-0 active:scale-95 transition">+ Thema</button>
+          </div>
+
+          <!-- Optionale Start- & Enduhrzeit -->
+          <div class="mb-3">
+            <div class="flex items-center justify-between mb-1.5 px-0.5">
+              <span class="text-[11px] font-bold text-slate-500">Uhrzeit (optional · leer = Ganzer Tag)</span>
+              <button id="clearTimesBtn" type="button" class="text-[10px] font-bold text-rose-500 hover:text-rose-600 transition">
+                Zeiten löschen / Ganzer Tag
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="dayStartTimeInput" class="block text-[10px] font-semibold text-slate-400 mb-0.5 ml-1">Startzeit</label>
+                <input id="dayStartTimeInput" type="time"
+                  class="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 outline-none focus:border-rose-400" />
+              </div>
+              <div>
+                <label for="dayEndTimeInput" class="block text-[10px] font-semibold text-slate-400 mb-0.5 ml-1">Endzeit</label>
+                <input id="dayEndTimeInput" type="time"
+                  class="w-full px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 outline-none focus:border-rose-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Notiz -->
+          <div class="mb-3">
+            <input id="dayNoteInput" type="text" maxlength="60" placeholder="Kurze Notiz (optional)..."
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:border-rose-400" />
+          </div>
+
+          <button id="addDayEntryBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-400 text-white font-bold text-sm shadow active:scale-[0.98] transition">
+            + Plan hinzufügen
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3 mt-3 border-t border-slate-100 shrink-0">
+        <button data-close="dayModal" type="button" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-[0.98] transition">
+          Fertig / Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[400px] bg-white rounded-[2rem] shadow-2xl p-5 pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Einstellungen</h3>
+          <p id="settingsCoupleLabel" class="text-xs text-slate-400">Paar-Code: paerchen100</p>
+        </div>
+        <button data-close="settingsModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="startDateInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Seit wann seid ihr zusammen?</label>
+          <input id="startDateInput" type="date" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
+          <button id="saveStartDateBtn" type="button" class="mt-2 w-full py-2.5 rounded-2xl bg-rose-500 text-white font-bold text-sm">Counter aktualisieren</button>
+        </div>
+
+        <button id="testNotifyBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs">
+          🔔 Test-Benachrichtigung senden
+        </button>
+
+        <button id="logoutBtn" type="button" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm">
+          Paar-Code wechseln / Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    // Optional: Für echten 2-Handy-Sync später eintragen
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+
+    // Dynamisches PWA-Manifest für Home-Screen-Verknüpfung
+    (function attachManifest() {
+      const manifest = {
+        name: 'Unser Space',
+        short_name: 'Unser Space',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#fff1f2',
+        theme_color: '#f43f5e',
+        icons: []
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    const MONTH_NAMES = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const DEFAULT_TOPICS = [
+      { id: 'anniversary', emoji: '❤️', label: 'Jahrestag' },
+      { id: 'birthday', emoji: '🎂', label: 'Geburtstag' },
+      { id: 'soccer', emoji: '⚽', label: 'Fußball' },
+      { id: 'movie', emoji: '🎬', label: 'Filmabend' },
+      { id: 'date', emoji: '🍽️', label: 'Date' }
+    ];
+    const DOODLE_PALETTES = [
+      'bg-rose-100 text-rose-800 border-rose-200',
+      'bg-amber-100 text-amber-900 border-amber-200',
+      'bg-violet-100 text-violet-800 border-violet-200',
+      'bg-teal-100 text-teal-800 border-teal-200',
+      'bg-sky-100 text-sky-800 border-sky-200',
+      'bg-pink-100 text-pink-800 border-pink-200'
+    ];
+    const WHEEL_COLORS = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#a78bfa','#f472b6','#2dd4bf'];
+
+    let activeCode = null;
+    let activeRole = 'dude'; // 'dude' | 'girl'
+    let state = null;
+    let viewDate = new Date();
+    let activeDoodleType = 'movies';
+    let activeWheelType = 'movies';
+    let selectedDayKey = null;
+    let selectedTopicId = 'anniversary';
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function formatDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    }
+
+    function getDefaultStartDate() {
+      const d = new Date();
+      d.setDate(d.getDate() - 100);
+      return d.toISOString().split('T')[0];
+    }
+
+    function generateId() {
+      return 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // Wandelt alte einzelne Kalender-Objekte automatisch in Arrays um
+    function normalizeCalendar(rawCalendar) {
+      const normalized = {};
+      if (!rawCalendar || typeof rawCalendar !== 'object') return normalized;
+
+      Object.keys(rawCalendar).forEach(key => {
+        const val = rawCalendar[key];
+        if (Array.isArray(val)) {
+          normalized[key] = val.map(item => ({
+            id: item.id || generateId(),
+            topicId: item.topicId || 'anniversary',
+            note: item.note || '',
+            startTime: item.startTime || item.time || '',
+            endTime: item.endTime || '',
+            by: item.by === 'girl' ? 'girl' : 'dude'
+          }));
+        } else if (val && typeof val === 'object') {
+          // Altes Einzel-Objekt migrieren
+          normalized[key] = [{
+            id: val.id || generateId(),
+            topicId: val.topicId || 'anniversary',
+            note: val.note || '',
+            startTime: val.startTime || val.time || '',
+            endTime: val.endTime || '',
+            by: val.by === 'girl' ? 'girl' : 'dude'
+          }];
+        }
+      });
+      return normalized;
+    }
+
+    function createDefaultData(name = '') {
+      const todayKey = formatDateKey(new Date());
+      return {
+        coupleName: name || 'Unser Space',
+        startDate: getDefaultStartDate(),
+        topics: [...DEFAULT_TOPICS],
+        movies: ['Interstellar', 'Dune', 'Spirited Away', 'La La Land'],
+        dates: ['Picknick im Park', 'Sushi machen', 'Kino-Marathon'],
+        calendar: {
+          [todayKey]: [
+            { id: generateId(), topicId: 'soccer', note: 'Training', startTime: '16:30', endTime: '18:00', by: 'dude' },
+            { id: generateId(), topicId: 'birthday', note: 'Geburtstag', startTime: '', endTime: '', by: 'girl' }
+          ]
+        }
+      };
+    }
+
+    function storageKey(code) { return `couple_space_v2_${code.toLowerCase().trim()}`; }
+
+    function loadCoupleData(code, name) {
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.topics = Array.isArray(parsed.topics) && parsed.topics.length ? parsed.topics : [...DEFAULT_TOPICS];
+          parsed.calendar = normalizeCalendar(parsed.calendar);
+          return parsed;
+        }
+      } catch (e) {}
+      const fresh = createDefaultData(name);
+      saveCoupleDataDirect(code, fresh);
+      return fresh;
+    }
+
+    function saveCoupleDataDirect(code, data) {
+      localStorage.setItem(storageKey(code), JSON.stringify(data));
+    }
+
+    function saveCoupleData() {
+      if (!activeCode || !state) return;
+      saveCoupleDataDirect(activeCode, state);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('opacity-100'), 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+    ['doodleModal','wheelModal','dayModal','settingsModal'].forEach(id => {
+      const m = document.getElementById(id);
+      m.addEventListener('click', e => { if (e.target === m) closeModal(id); });
+    });
+
+    // Bestimmt die Farbe der Kalender-Kachel basierend auf den Rollen aller Einträge
+    function getDayColorClass(entries) {
+      const hasDude = entries.some(e => e.by === 'dude');
+      const hasGirl = entries.some(e => e.by === 'girl');
+      if (hasDude && hasGirl) {
+        return 'bg-purple-100 text-purple-800 border-purple-300 ring-2 ring-purple-200/70';
+      }
+      if (hasGirl) {
+        return 'bg-pink-100 text-pink-800 border-pink-300 ring-2 ring-pink-200/70';
+      }
+      return 'bg-sky-100 text-sky-800 border-sky-300 ring-2 ring-sky-200/70';
+    }
+
+    function updateRoleButton() {
+      const btn = document.getElementById('toggleRoleBtn');
+      const pill = document.getElementById('dayActiveRolePill');
+      if (activeRole === 'girl') {
+        btn.textContent = '🩷 Mädchen';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold border bg-pink-50 text-pink-700 border-pink-200';
+        if (pill) {
+          pill.textContent = 'Als: 🩷 Mädchen';
+          pill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-pink-50 text-pink-700 border-pink-200';
+        }
+      } else {
+        btn.textContent = '💙 Dude';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-extrabold border bg-sky-50 text-sky-700 border-sky-200';
+        if (pill) {
+          pill.textContent = 'Als: 💙 Dude';
+          pill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200';
+        }
+      }
+    }
+
+    function renderHeaderAndBadges() {
+      const start = new Date(state.startDate + 'T00:00:00');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.max(0, Math.floor((today - start) / 86400000));
+      document.getElementById('daysCounter').textContent = days;
+      document.getElementById('coupleSubtitle').textContent = `${state.coupleName} · seit ${start.toLocaleDateString('de-DE')}`;
+      document.getElementById('movieCountBadge').textContent = `${state.movies.length} im Pool`;
+      document.getElementById('dateCountBadge').textContent = `${state.dates.length} im Pool`;
+      document.getElementById('settingsCoupleLabel').textContent = `Paar-Code: ${activeCode}`;
+      document.getElementById('startDateInput').value = state.startDate;
+      updateRoleButton();
+    }
+
+    // Formatiert die Zeitangabe für einen Plan
+    function formatEntryTime(entry) {
+      const start = (entry.startTime || entry.time || '').trim();
+      const end = (entry.endTime || '').trim();
+      if (start && end) return `${start} – ${end}`;
+      if (start) return start;
+      if (end) return `bis ${end}`;
+      return 'Ganzer Tag';
+    }
+
+    // Sortiert Pläne: Ganzer Tag zuerst, danach nach Start- bzw. Endzeit
+    function sortEntriesByTime(entries) {
+      return [...entries].sort((a, b) => {
+        const startA = (a.startTime || a.time || '').trim();
+        const endA = (a.endTime || '').trim();
+        const keyA = startA || endA;
+
+        const startB = (b.startTime || b.time || '').trim();
+        const endB = (b.endTime || '').trim();
+        const keyB = startB || endB;
+
+        if (!keyA && !keyB) return 0;
+        if (!keyA && keyB) return -1;
+        if (keyA && !keyB) return 1;
+        return keyA.localeCompare(keyB);
+      });
+    }
+
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      document.getElementById('calendarMonthLabel').textContent = `${MONTH_NAMES[month]} ${year}`;
+      const startWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startWeekday; i++) grid.appendChild(document.createElement('div'));
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const rawEntries = state.calendar[key];
+        const entries = Array.isArray(rawEntries) ? sortEntriesByTime(rawEntries) : [];
+        const hasEntries = entries.length > 0;
+        const isToday = key === todayKey;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'relative rounded-2xl p-1 flex flex-col items-center justify-center min-h-[48px] text-sm font-bold transition active:scale-90 border',
+          hasEntries
+            ? getDayColorClass(entries)
+            : isToday
+              ? 'bg-orange-50 text-orange-600 border-orange-300'
+              : 'bg-slate-50/70 text-slate-700 border-transparent'
+        ].join(' ');
+
+        const emojisHtml = hasEntries
+          ? `<div class="flex flex-wrap items-center justify-center gap-0.5 mt-0.5 leading-none max-w-full">
+              ${entries.map(entry => {
+                const topic = state.topics.find(t => t.id === entry.topicId) || state.topics[0] || { emoji: '✨' };
+                return `<span class="text-[11px] leading-none">${topic.emoji}</span>`;
+              }).join('')}
+            </div>`
+          : isToday
+            ? `<span class="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1"></span>`
+            : '';
+
+        btn.innerHTML = `<span class="leading-none">${day}</span>${emojisHtml}`;
+        btn.addEventListener('click', () => openDayModal(key));
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderDayEntriesList() {
+      const container = document.getElementById('dayEntriesList');
+      const entries = Array.isArray(state.calendar[selectedDayKey])
+        ? sortEntriesByTime(state.calendar[selectedDayKey])
+        : [];
+
+      const subtitle = document.getElementById('dayModalSubtitle');
+      if (entries.length === 0) {
+        subtitle.textContent = 'Noch nichts geplant';
+        container.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-200 py-4 px-3 text-center text-xs font-medium text-slate-400">
+            Für diesen Tag gibt es noch keine Pläne. Füg unten etwas hinzu!
+          </div>`;
+        return;
+      }
+
+      const hasDude = entries.some(e => e.by === 'dude');
+      const hasGirl = entries.some(e => e.by === 'girl');
+      subtitle.textContent = hasDude && hasGirl
+        ? 'Ihr habt beide etwas vor 💜'
+        : hasGirl
+          ? 'Pläne von Mädchen 🩷'
+          : 'Pläne von Dude 💙';
+
+      container.innerHTML = '';
+      entries.forEach(entry => {
+        const topic = state.topics.find(t => t.id === entry.topicId) || state.topics[0] || { emoji: '✨', label: 'Plan' };
+        const isGirl = entry.by === 'girl';
+
+        const card = document.createElement('div');
+        card.className = `flex items-start justify-between gap-2.5 p-3 rounded-2xl border ${
+          isGirl ? 'bg-pink-50/70 border-pink-200' : 'bg-sky-50/70 border-sky-200'
+        }`;
+
+        const badgeClass = isGirl
+          ? 'bg-pink-100 text-pink-800 border-pink-300'
+          : 'bg-sky-100 text-sky-800 border-sky-300';
+
+        const timeLabel = formatEntryTime(entry);
+        const isAllDay = timeLabel === 'Ganzer Tag';
+        const timeBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+          isAllDay ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-white border-slate-200 text-slate-700'
+        }">${isAllDay ? '🗓️' : '🕒'} ${escapeHtml(timeLabel)}</span>`;
+
+        const safeNote = entry.note
+          ? `<p class="text-xs text-slate-600 mt-1 break-words">${escapeHtml(entry.note)}</p>`
+          : '';
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeClass}">
+                ${isGirl ? '🩷 Mädchen' : '💙 Dude'}
+              </span>
+              ${timeBadge}
+            </div>
+            <div class="flex items-center gap-1.5 font-bold text-sm text-slate-900">
+              <span>${topic.emoji}</span>
+              <span class="truncate">${escapeHtml(topic.label)}</span>
+            </div>
+            ${safeNote}
+          </div>
+          <button type="button" aria-label="Eintrag löschen" class="w-7 h-7 rounded-full bg-white/80 border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 flex items-center justify-center text-xs font-bold shrink-0 active:scale-90 transition">
+            ✕
+          </button>
+        `;
+
+        card.querySelector('button').addEventListener('click', () => {
+          const list = state.calendar[selectedDayKey] || [];
+          const updated = list.filter(item => item.id !== entry.id);
+          if (updated.length === 0) delete state.calendar[selectedDayKey];
+          else state.calendar[selectedDayKey] = updated;
+          saveCoupleData();
+          renderDayEntriesList();
+          renderCalendar();
+          showToast('Plan gelöscht');
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTopicSelector() {
+      const wrap = document.getElementById('topicSelector');
+      wrap.innerHTML = '';
+      state.topics.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = t.id === selectedTopicId;
+        btn.className = `flex items-center gap-2 px-3 py-2 rounded-xl border-2 text-xs font-bold transition ${
+          active ? 'border-rose-400 bg-rose-50 text-rose-800' : 'border-slate-100 bg-slate-50 text-slate-700'
+        }`;
+        btn.innerHTML = `<span>${t.emoji}</span><span class="truncate">${escapeHtml(t.label)}</span>`;
+        btn.addEventListener('click', () => { selectedTopicId = t.id; renderTopicSelector(); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function openDayModal(key) {
+      selectedDayKey = key;
+      selectedTopicId = state.topics[0]?.id || 'anniversary';
+      document.getElementById('dayModalTitle').textContent = new Date(key + 'T00:00:00').toLocaleDateString('de-DE', {
+        weekday: 'short', day: '2-digit', month: 'long'
+      });
+      document.getElementById('dayNoteInput').value = '';
+      document.getElementById('dayStartTimeInput').value = '';
+      document.getElementById('dayEndTimeInput').value = '';
+      updateRoleButton();
+      renderDayEntriesList();
+      renderTopicSelector();
+      openModal('dayModal');
+    }
+
+    document.getElementById('clearTimesBtn').addEventListener('click', () => {
+      document.getElementById('dayStartTimeInput').value = '';
+      document.getElementById('dayEndTimeInput').value = '';
+      showToast('Auf „Ganzer Tag“ gesetzt');
+    });
+
+    document.getElementById('addTopicBtn').addEventListener('click', () => {
+      const emoji = (document.getElementById('newTopicEmoji').value || '✨').trim();
+      const label = document.getElementById('newTopicLabel').value.trim();
+      if (!label) return showToast('Gib ein Thema ein');
+      const id = 'topic_' + Date.now();
+      state.topics.push({ id, emoji, label });
+      selectedTopicId = id;
+      document.getElementById('newTopicLabel').value = '';
+      document.getElementById('newTopicEmoji').value = '';
+      saveCoupleData();
+      renderTopicSelector();
+      showToast('Thema hinzugefügt 💕');
+    });
+
+    document.getElementById('addDayEntryBtn').addEventListener('click', () => {
+      if (!selectedDayKey) return;
+      const note = document.getElementById('dayNoteInput').value.trim();
+      const startTime = document.getElementById('dayStartTimeInput').value.trim();
+      const endTime = document.getElementById('dayEndTimeInput').value.trim();
+
+      if (!Array.isArray(state.calendar[selectedDayKey])) {
+        state.calendar[selectedDayKey] = [];
+      }
+
+      state.calendar[selectedDayKey].push({
+        id: generateId(),
+        topicId: selectedTopicId,
+        note,
+        startTime,
+        endTime,
+        by: activeRole
+      });
+
+      document.getElementById('dayNoteInput').value = '';
+      document.getElementById('dayStartTimeInput').value = '';
+      document.getElementById('dayEndTimeInput').value = '';
+
+      saveCoupleData();
+      renderDayEntriesList();
+      renderCalendar();
+      showToast(activeRole === 'girl' ? 'Plan für Mädchen hinzugefügt 🩷' : 'Plan für Dude hinzugefügt 💙');
+    });
+
+    function openDoodle(type) {
+      activeDoodleType = type;
+      document.getElementById('doodleModalTitle').textContent = type === 'movies' ? '🎬 Film-Pool' : '💡 Date-Ideen';
+      renderDoodleCloud();
+      openModal('doodleModal');
+    }
+
+    function renderDoodleCloud() {
+      const items = state[activeDoodleType];
+      const cloud = document.getElementById('doodleCloud');
+      cloud.innerHTML = '';
+      document.getElementById('doodleFooterCount').textContent = `${items.length} Einträge`;
+      if (!items.length) {
+        cloud.innerHTML = '<p class="text-sm text-slate-400 font-medium">Noch leer – schreib oben was Süßes rein!</p>';
+        return;
+      }
+      const sizes = ['text-sm px-3.5 py-2', 'text-base px-4 py-2.5 font-bold', 'text-lg px-5 py-2.5 font-extrabold'];
+      const tilts = ['-rotate-3','rotate-2','-rotate-1','rotate-3','-rotate-2'];
+      items.forEach((item, idx) => {
+        const chip = document.createElement('div');
+        chip.className = `doodle-sticker inline-flex items-center gap-2 rounded-2xl border shadow-sm ${DOODLE_PALETTES[idx % DOODLE_PALETTES.length]} ${sizes[idx % sizes.length]} ${tilts[idx % tilts.length]}`;
+        chip.innerHTML = `<span class="font-doodle text-xl leading-none">${escapeHtml(item)}</span><button type="button" class="text-xs opacity-70 hover:opacity-100 font-bold">✕</button>`;
+        chip.querySelector('button').addEventListener('click', () => {
+          state[activeDoodleType].splice(idx, 1);
+          saveCoupleData();
+          renderHeaderAndBadges();
+          renderDoodleCloud();
+        });
+        cloud.appendChild(chip);
+      });
+    }
+
+    document.getElementById('doodleAddForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('doodleNewInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state[activeDoodleType].push(val);
+      input.value = '';
+      saveCoupleData();
+      renderHeaderAndBadges();
+      renderDoodleCloud();
+    });
+
+    function openWheel(type) {
+      activeWheelType = type;
+      document.getElementById('wheelModalTitle').textContent = type === 'movies' ? '🎡 Film-Rad' : '🎲 Date-Rad';
+      document.getElementById('wheelWinnerText').textContent = 'Tippe auf „Drehen“!';
+      drawWheel();
+      openModal('wheelModal');
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const items = state[activeWheelType];
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!items.length) {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Pool ist leer', cx, cy);
+        return;
+      }
+
+      const slice = (Math.PI * 2) / items.length;
+      items.forEach((label, i) => {
+        const start = currentAngle + i * slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + slice);
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(label.slice(0, 16), r - 14, 4);
+        ctx.restore();
+      });
+    }
+
+    function spawnConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.background = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        p.style.animationDelay = (Math.random() * 0.35) + 's';
+        layer.appendChild(p);
+      }
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+      const items = state[activeWheelType];
+      if (isSpinning || !items.length) return;
+      isSpinning = true;
+      const startAngle = currentAngle;
+      const extra = (Math.PI * 2) * (5 + Math.random() * 4);
+      const duration = 2800;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        currentAngle = startAngle + extra * ease;
+        drawWheel();
+        if (p < 1) requestAnimationFrame(frame);
+        else {
+          isSpinning = false;
+          const slice = (Math.PI * 2) / items.length;
+          const pointerAngle = (Math.PI * 1.5 - currentAngle) % (Math.PI * 2);
+          const norm = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
+          const winner = items[Math.floor(norm / slice) % items.length];
+          document.getElementById('wheelWinnerText').textContent = winner;
+          spawnConfetti();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+
+    // Login Role Picker
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeRole = btn.dataset.role;
+        document.querySelectorAll('.role-btn').forEach(b => {
+          const sel = b.dataset.role === activeRole;
+          b.className = `role-btn py-2.5 px-3 rounded-2xl border-2 font-bold text-sm transition ${
+            sel
+              ? (b.dataset.role === 'girl' ? 'border-pink-400 bg-pink-50 text-pink-800' : 'border-sky-400 bg-sky-50 text-sky-800')
+              : 'border-slate-200 bg-slate-50 text-slate-600'
+          }`;
+        });
+      });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      activeCode = document.getElementById('coupleCodeInput').value.trim() || 'paerchen100';
+      const name = document.getElementById('coupleNameInput').value.trim();
+      state = loadCoupleData(activeCode, name);
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      renderHeaderAndBadges();
+      renderCalendar();
+    });
+
+    document.getElementById('toggleRoleBtn').addEventListener('click', () => {
+      activeRole = activeRole === 'dude' ? 'girl' : 'dude';
+      updateRoleButton();
+      showToast(activeRole === 'girl' ? 'Aktiv: Mädchen (Rosa) 🩷' : 'Aktiv: Dude (Blau) 💙');
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth()-1); renderCalendar(); });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth()+1); renderCalendar(); });
+    document.getElementById('openMoviesDoodleBtn').addEventListener('click', () => openDoodle('movies'));
+    document.getElementById('openDatesDoodleBtn').addEventListener('click', () => openDoodle('dates'));
+    document.getElementById('openMovieWheelBtn').addEventListener('click', () => openWheel('movies'));
+    document.getElementById('openDateWheelBtn').addEventListener('click', () => openWheel('dates'));
+    document.getElementById('jumpToWheelFromDoodleBtn').addEventListener('click', () => { closeModal('doodleModal'); openWheel(activeDoodleType); });
+    document.getElementById('openDateSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+    document.getElementById('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+    document.getElementById('saveStartDateBtn').addEventListener('click', () => {
+      const v = document.getElementById('startDateInput').value;
+      if (!v) return;
+      state.startDate = v;
+      saveCoupleData();
+      renderHeaderAndBadges();
+      closeModal('settingsModal');
+      showToast('Counter aktualisiert 🔥');
+    });
+    document.getElementById('testNotifyBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return showToast('Browser unterstützt keine Notifications');
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') new Notification('Unser Space 💕', { body: 'Test-Benachrichtigung funktioniert!' });
+      else showToast('Benachrichtigungen nicht erlaubt');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      closeModal('settingsModal');
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
