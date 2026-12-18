@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#fff7ed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Unser Space" />
+  <title>Unser Space – Filme, Dates & Kalender</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Caveat (für den verspielten Doodle-Look) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            doodle: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(249, 115, 22, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06)',
+            sticker: '0 6px 16px -4px rgba(15, 23, 42, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at top left, #ffedd5 0%, #fff7ed 40%, #fdf2f8 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Sanfte Flammen-Animation */
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.55)); }
+      50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 14px rgba(234, 88, 12, 0.75)); }
+    }
+    .flame-anim {
+      animation: flicker 2.2s ease-in-out infinite;
+    }
+
+    /* Modal Einblend-Animation */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Doodle Sticker Hover/Active */
+    .doodle-sticker {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .doodle-sticker:hover {
+      transform: scale(1.05) rotate(0deg) !important;
+      z-index: 20;
+    }
+
+    /* Konfetti Fall */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 3px;
+      animation: confettiFall 2.1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Dezente Scrollbar für Modal-Inhalte */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+
+    /* Mobile App-Container Optimierung für iPhone mini */
+    .app-shell {
+      max-width: 430px;
+      min-height: 100dvh;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center">
+
+  <!-- =========================
+       LOGIN / PAAR-CODE SCREEN
+       ========================= -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-orange-100 via-rose-50 to-amber-50">
+    <div class="w-full max-w-sm bg-white/90 backdrop-blur-xl rounded-[2rem] shadow-soft border border-white p-6 pop-in">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-500 to-rose-500 flex items-center justify-center shadow-lg mb-3">
+          <svg class="w-9 h-9 text-white flame-anim" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.5 2C11.2 5.4 8 7.5 8 12a4 4 0 0 0 8 0c0-1.9-.7-3.4-1.6-4.7-.1 1.4-.9 2.3-1.9 2.5C13.6 7.4 13.7 4.7 12.5 2Zm-.5 18a6 6 0 0 1-6-6c0-4.2 3.1-6.9 4.8-9.8.7-.9 1.7-1.7 2.2-2.2 1.6 2.8 2.2 5.6 1.8 7.8.9-.6 1.5-1.5 1.8-2.6A7.9 7.9 0 0 1 18 14a6 6 0 0 1-6 6Z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Unser Space</h1>
+        <p class="text-sm text-slate-500 mt-1">
+          Euer privater Ort für Filme, Date-Ideen &amp; gemeinsame Erinnerungen.
+        </p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="coupleCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">
+            Paar-Code (Raum-ID)
+          </label>
+          <input
+            id="coupleCodeInput"
+            type="text"
+            required
+            autocomplete="off"
+            placeholder="z. B. paerchen100"
+            value="paerchen100"
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 outline-none text-base font-semibold transition"
+          />
+          <p class="text-[11px] text-slate-400 mt-1.5 ml-1">
+            Jeder Code hat einen eigenen, getrennten Speicherbereich.
+          </p>
+        </div>
+
+        <div>
+          <label for="coupleNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 ml-1">
+            Eure Namen (optional)
+          </label>
+          <input
+            id="coupleNameInput"
+            type="text"
+            placeholder="z. B. Max &amp; Anna"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-100 outline-none text-sm font-medium transition"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold text-base shadow-lg shadow-orange-200 active:scale-[0.98] transition"
+        >
+          Space öffnen ❤️
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span>📱 Optimiert für iPhone mini &amp; Android</span>
+        <span>Demo-Modus (lokal)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       HAUPT-APP (GEMÄSS SKIZZE)
+       ========================= -->
+  <main id="appContainer" class="app-shell w-full px-3.5 py-3.5 flex flex-col gap-3.5 hidden">
+
+    <!-- 1. OBEN: FLAMMEN-LEISTE MIT LIVE-COUNTER (wie Skizze) -->
+    <header class="w-full bg-white/90 backdrop-blur-md rounded-[1.5rem] shadow-soft border border-white px-4 py-3 flex items-center justify-between">
+      <button
+        id="openDateSettingsBtn"
+        type="button"
+        title="Startdatum ändern"
+        class="flex items-center gap-3 text-left group active:scale-[0.98] transition min-w-0"
+      >
+        <div class="w-11 h-11 rounded-2xl bg-orange-50 flex items-center justify-center shrink-0">
+          <!-- Orangenes Flammen-Icon -->
+          <svg class="w-7 h-7 text-orange-500 flame-anim" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-baseline gap-1.5 leading-none">
+            <span id="daysCounter" class="text-2xl font-extrabold text-slate-900 tracking-tight">100</span>
+            <span class="text-sm font-bold text-orange-500">Tage</span>
+          </div>
+          <p id="coupleSubtitle" class="text-[11px] font-medium text-slate-400 truncate mt-0.5">
+            Tippen zum Bearbeiten
+          </p>
+        </div>
+      </button>
+
+      <!-- Kleiner Einstellungs-/Logout-Button oben rechts -->
+      <button
+        id="openSettingsBtn"
+        type="button"
+        aria-label="Einstellungen"
+        class="w-10 h-10 rounded-2xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-600 flex items-center justify-center active:scale-95 transition shrink-0"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 2. MITTE: GROSSE KALENDER-KARTE (wie Skizze) -->
+    <section class="flex-1 bg-white/90 backdrop-blur-md rounded-[2rem] shadow-soft border border-white p-4 flex flex-col justify-between min-h-[340px]">
+      <!-- Kalender-Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 id="calendarMonthLabel" class="text-lg font-extrabold text-slate-900 leading-tight">Dezember 2026</h2>
+          <p class="text-[11px] font-medium text-slate-400">Tippe auf einen Tag zum Markieren</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="prevMonthBtn" type="button" aria-label="Vorheriger Monat" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-orange-100 text-slate-700 font-bold flex items-center justify-center active:scale-95 transition">‹</button>
+          <button id="nextMonthBtn" type="button" aria-label="Nächster Monat" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-orange-100 text-slate-700 font-bold flex items-center justify-center active:scale-95 transition">›</button>
+        </div>
+      </div>
+
+      <!-- Wochentage -->
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 uppercase mb-1.5">
+        <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+      </div>
+
+      <!-- Tage-Raster -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 flex-1"></div>
+
+      <!-- Legende -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-500">
+        <span>❤️ Jahrestag</span>
+        <span>🎬 Filmabend</span>
+        <span>🍽️ Date</span>
+        <span>⭐ Highlight</span>
+      </div>
+    </section>
+
+    <!-- 3. UNTEN: 2x2-RASTER MIT 4 GROSSEN TOUCH-BUTTONS (wie Skizze) -->
+    <nav class="grid grid-cols-2 gap-3 pb-1">
+      <!-- Button 1: Filme (Doodle-Pool) -->
+      <button
+        id="openMoviesDoodleBtn"
+        type="button"
+        class="bg-gradient-to-br from-rose-500 to-pink-500 text-white rounded-[1.5rem] p-4 shadow-lg shadow-rose-200/80 flex flex-col items-start justify-between min-h-[96px] active:scale-[0.97] transition text-left"
+      >
+        <span class="text-2xl leading-none">🎬</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Filme</div>
+          <div id="movieCountBadge" class="text-[11px] font-medium text-rose-100 mt-0.5">5 im Pool</div>
+        </div>
+      </button>
+
+      <!-- Button 2: Film-Rad (Glücksrad) -->
+      <button
+        id="openMovieWheelBtn"
+        type="button"
+        class="bg-gradient-to-br from-orange-500 to-amber-500 text-white rounded-[1.5rem] p-4 shadow-lg shadow-orange-200/80 flex flex-col items-start justify-between min-h-[96px] active:scale-[0.97] transition text-left"
+      >
+        <span class="text-2xl leading-none">🎡</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Film-Rad</div>
+          <div class="text-[11px] font-medium text-orange-100 mt-0.5">Zufällig drehen</div>
+        </div>
+      </button>
+
+      <!-- Button 3: Date-Ideen (Doodle-Pool) -->
+      <button
+        id="openDatesDoodleBtn"
+        type="button"
+        class="bg-gradient-to-br from-violet-500 to-purple-500 text-white rounded-[1.5rem] p-4 shadow-lg shadow-violet-200/80 flex flex-col items-start justify-between min-h-[96px] active:scale-[0.97] transition text-left"
+      >
+        <span class="text-2xl leading-none">💡</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Date-Ideen</div>
+          <div id="dateCountBadge" class="text-[11px] font-medium text-violet-100 mt-0.5">4 im Pool</div>
+        </div>
+      </button>
+
+      <!-- Button 4: Date-Rad (Glücksrad) -->
+      <button
+        id="openDateWheelBtn"
+        type="button"
+        class="bg-gradient-to-br from-teal-500 to-emerald-500 text-white rounded-[1.5rem] p-4 shadow-lg shadow-teal-200/80 flex flex-col items-start justify-between min-h-[96px] active:scale-[0.97] transition text-left"
+      >
+        <span class="text-2xl leading-none">🎲</span>
+        <div class="mt-2">
+          <div class="font-extrabold text-base leading-tight">Date-Rad</div>
+          <div class="text-[11px] font-medium text-teal-100 mt-0.5">Was machen wir?</div>
+        </div>
+      </button>
+    </nav>
+  </main>
+
+  <!-- =========================
+       POP-UP: DOODLE POOL (FILME & DATES)
+       ========================= -->
+  <div id="doodleModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[420px] bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] pop-in">
+      <!-- Header -->
+      <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-100">
+        <div>
+          <h3 id="doodleModalTitle" class="text-xl font-extrabold text-slate-900">🎬 Film-Pool</h3>
+          <p class="text-xs text-slate-400">Eure bunte Doodle-Wolke – tippe X zum Löschen</p>
+        </div>
+        <button data-close="doodleModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition">✕</button>
+      </div>
+
+      <!-- Hinzufügen-Form -->
+      <form id="doodleAddForm" class="px-5 py-3 bg-slate-50/70 flex gap-2 border-b border-slate-100">
+        <input
+          id="doodleNewInput"
+          type="text"
+          maxlength="40"
+          placeholder="Neuen Eintrag dazuschreiben..."
+          class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white border border-slate-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 outline-none text-sm font-medium"
+        />
+        <button
+          type="submit"
+          class="px-4 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition shrink-0"
+        >
+          + Rein
+        </button>
+      </form>
+
+      <!-- Verspielte Doodle-Wolke (KEINE langweilige Tabelle!) -->
+      <div id="doodleCloud" class="p-5 overflow-y-auto custom-scroll flex flex-wrap items-center justify-center gap-3 min-h-[220px] bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px]"></div>
+
+      <!-- Footer Quick-Action zum Rad -->
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-white flex justify-between items-center">
+        <span id="doodleFooterCount" class="text-xs font-semibold text-slate-400">0 Einträge</span>
+        <button id="jumpToWheelFromDoodleBtn" type="button" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold shadow active:scale-95 transition">
+          🎡 Direkt drehen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       POP-UP: GLÜCKSRAD (CANVAS)
+       ========================= -->
+  <div id="wheelModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3">
+    <div class="relative w-full max-w-[400px] bg-white rounded-[2rem] shadow-2xl p-5 flex flex-col items-center overflow-hidden pop-in">
+      <!-- Konfetti Container -->
+      <div id="confettiLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <div class="w-full flex items-center justify-between mb-3 relative z-10">
+        <div>
+          <h3 id="wheelModalTitle" class="text-xl font-extrabold text-slate-900">🎡 Film-Rad</h3>
+          <p class="text-xs text-slate-400">Das Schicksal entscheidet!</p>
+        </div>
+        <button data-close="wheelModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition">✕</button>
+      </div>
+
+      <!-- Rad-Bereich mit Zeiger oben -->
+      <div class="relative w-[270px] h-[270px] my-2 flex items-center justify-center">
+        <!-- Zeiger oben -->
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#0f172a">
+            <path d="M12 21L4 5h16l-8 16z"/>
+          </svg>
+        </div>
+        <canvas id="wheelCanvas" width="320" height="320" class="w-full h-full rounded-full shadow-lg border-4 border-white"></canvas>
+      </div>
+
+      <!-- Gewinner-Anzeige -->
+      <div id="wheelWinnerBox" class="w-full mt-2 px-4 py-3 rounded-2xl bg-orange-50 border border-orange-100 text-center min-h-[58px] flex flex-col items-center justify-center">
+        <span class="text-xs font-semibold text-orange-500 uppercase tracking-wider">Ergebnis</span>
+        <span id="wheelWinnerText" class="text-base font-extrabold text-slate-900">Tippe auf „Drehen“!</span>
+      </div>
+
+      <!-- Spin-Button -->
+      <button
+        id="spinWheelBtn"
+        type="button"
+        class="w-full mt-3.5 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-extrabold text-base shadow-lg shadow-orange-200 active:scale-[0.98] transition relative z-10"
+      >
+        🎡 Jetzt drehen!
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================
+       POP-UP: KALENDER-TAG MARKIEREN
+       ========================= -->
+  <div id="dayModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[400px] bg-white rounded-[2rem] shadow-2xl p-5 pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="dayModalTitle" class="text-lg font-extrabold text-slate-900">Tag markieren</h3>
+          <p class="text-xs text-slate-400">Wählt ein Symbol und eine kurze Notiz</p>
+        </div>
+        <button data-close="dayModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Kategorie-Auswahl -->
+      <div class="grid grid-cols-2 gap-2 mb-3.5" id="tagSelector">
+        <button type="button" data-tag="heart" class="tag-option flex items-center gap-2 px-3 py-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 text-sm font-bold text-slate-700 transition">
+          <span>❤️</span> Jahrestag
+        </button>
+        <button type="button" data-tag="movie" class="tag-option flex items-center gap-2 px-3 py-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 text-sm font-bold text-slate-700 transition">
+          <span>🎬</span> Filmabend
+        </button>
+        <button type="button" data-tag="date" class="tag-option flex items-center gap-2 px-3 py-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 text-sm font-bold text-slate-700 transition">
+          <span>🍽️</span> Date
+        </button>
+        <button type="button" data-tag="star" class="tag-option flex items-center gap-2 px-3 py-2.5 rounded-2xl border-2 border-slate-100 bg-slate-50 text-sm font-bold text-slate-700 transition">
+          <span>⭐</span> Highlight
+        </button>
+      </div>
+
+      <input
+        id="dayNoteInput"
+        type="text"
+        maxlength="60"
+        placeholder="Kurze Notiz (z. B. Pizza &amp; Interstellar)..."
+        class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-orange-400 outline-none text-sm font-medium mb-4"
+      />
+
+      <div class="flex gap-2">
+        <button id="clearDayBtn" type="button" class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-600 font-bold text-sm active:scale-95 transition">
+          Löschen
+        </button>
+        <button id="saveDayBtn" type="button" class="flex-1 py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
+          Speichern
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================
+       POP-UP: EINSTELLUNGEN, JAHRESTAG & PUSH
+       ========================= -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-sm p-3">
+    <div class="w-full max-w-[400px] bg-white rounded-[2rem] shadow-2xl p-5 pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Einstellungen</h3>
+          <p id="settingsCoupleLabel" class="text-xs text-slate-400">Paar-Code: paerchen100</p>
+        </div>
+        <button data-close="settingsModal" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Startdatum -->
+        <div>
+          <label for="startDateInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Seit wann seid ihr zusammen?
+          </label>
+          <input
+            id="startDateInput"
+            type="date"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:border-orange-400 outline-none text-sm font-semibold"
+          />
+          <button id="saveStartDateBtn" type="button" class="mt-2 w-full py-2.5 rounded-2xl bg-orange-500 text-white font-bold text-sm active:scale-95 transition">
+            Counter aktualisieren
+          </button>
+        </div>
+
+        <!-- Benachrichtigungen Demo -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="font-bold text-sm text-slate-800 mb-1">🔔 Handy-Benachrichtigungen (Demo)</div>
+          <p class="text-[11px] text-slate-500 mb-2.5">
+            Testet die Browser-Benachrichtigung. Für echtes Push im Hintergrund auf iPhone/Android braucht es später noch ein kleines Backend.
+          </p>
+          <button id="testNotifyBtn" type="button" class="w-full py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-xs shadow-sm active:scale-95 transition">
+            Test-Benachrichtigung senden
+          </button>
+        </div>
+
+        <!-- PWA Hinweis -->
+        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100 text-[11px] text-rose-700 leading-relaxed">
+          <strong>📲 Als App speichern:</strong> Auf dem iPhone im Safari unten auf <em>Teilen → Zum Home-Bildschirm</em> tippen. Auf Android im Browser auf <em>Menü → App installieren</em>.
+        </div>
+
+        <!-- Paar wechseln / Logout -->
+        <button id="logoutBtn" type="button" class="w-full py-3 rounded-2xl bg-slate-900 text-white font-bold text-sm active:scale-95 transition">
+          Paar-Code wechseln / Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-Nachricht (kein alert!) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    /***********************************************************
+     * ZUSTAND & STANDARDDATEN
+     ***********************************************************/
+    const MONTH_NAMES = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+    ];
+
+    const TAG_META = {
+      heart: { emoji: '❤️', bg: 'bg-rose-100 text-rose-700 border-rose-200', label: 'Jahrestag' },
+      movie: { emoji: '🎬', bg: 'bg-amber-100 text-amber-800 border-amber-200', label: 'Filmabend' },
+      date:  { emoji: '🍽️', bg: 'bg-violet-100 text-violet-700 border-violet-200', label: 'Date' },
+      star:  { emoji: '⭐', bg: 'bg-emerald-100 text-emerald-700 border-emerald-200', label: 'Highlight' }
+    };
+
+    const DOODLE_PALETTES = [
+      'bg-rose-100 text-rose-800 border-rose-200',
+      'bg-amber-100 text-amber-900 border-amber-200',
+      'bg-violet-100 text-violet-800 border-violet-200',
+      'bg-teal-100 text-teal-800 border-teal-200',
+      'bg-sky-100 text-sky-800 border-sky-200',
+      'bg-pink-100 text-pink-800 border-pink-200',
+      'bg-lime-100 text-lime-800 border-lime-200'
+    ];
+
+    const WHEEL_COLORS = ['#fb7185', '#fb923c', '#facc15', '#34d399', '#38bdf8', '#a78bfa', '#f472b6', '#2dd4bf'];
+
+    let activeCode = null;
+    let state = null;
+    let viewDate = new Date();
+    let activeDoodleType = 'movies'; // 'movies' | 'dates'
+    let activeWheelType = 'movies';  // 'movies' | 'dates'
+    let selectedDayKey = null;
+    let selectedTag = 'heart';
+
+    // Wheel-Animation State
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function getDefaultStartDate() {
+      // Standardmäßig exakt 100 Tage zurück, damit es sofort wie in der Skizze aussieht
+      const d = new Date();
+      d.setDate(d.getDate() - 100);
+      return d.toISOString().split('T')[0];
+    }
+
+    function createDefaultData(name = '') {
+      const todayKey = formatDateKey(new Date());
+      return {
+        coupleName: name || 'Unser Space',
+        startDate: getDefaultStartDate(),
+        movies: ['Interstellar', 'Dune', 'Spirited Away', 'La La Land', 'Parasite'],
+        dates: ['Picknick im Park', 'Zusammen Sushi machen', 'Kino-Marathon', 'Spaziergang bei Sonnenuntergang'],
+        calendar: {
+          [todayKey]: { tag: 'heart', note: 'Heute ❤️' }
+        }
+      };
+    }
+
+    function storageKey(code) {
+      return `couple_space_v1_${code.toLowerCase().trim()}`;
+    }
+
+    function loadCoupleData(code, name) {
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (name && !parsed.coupleName) parsed.coupleName = name;
+          return parsed;
+        }
+      } catch (e) {
+        console.warn('Fehler beim Laden aus localStorage:', e);
+      }
+      const fresh = createDefaultData(name);
+      saveCoupleData(code, fresh);
+      return fresh;
+    }
+
+    function saveCoupleData(code = activeCode, data = state) {
+      if (!code || !data) return;
+      try {
+        localStorage.setItem(storageKey(code), JSON.stringify(data));
+      } catch (e) {
+        console.warn('Fehler beim Speichern:', e);
+      }
+    }
+
+    /***********************************************************
+     * HILFSFUNKTIONEN (TOAST, MODALS, DATUM)
+     ***********************************************************/
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2500);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    // Klick außerhalb schließt Modal
+    ['doodleModal', 'wheelModal', 'dayModal', 'settingsModal'].forEach(id => {
+      const modal = document.getElementById(id);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(id);
+      });
+    });
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function calcDaysTogether(startDateStr) {
+      const start = new Date(startDateStr + 'T00:00:00');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+      return Math.max(0, diff);
+    }
+
+    /***********************************************************
+     * UI RENDERN: COUNTER, BADGES, KALENDER
+     ***********************************************************/
+    function renderHeaderAndBadges() {
+      const days = calcDaysTogether(state.startDate);
+      document.getElementById('daysCounter').textContent = days;
+      const formattedStart = new Date(state.startDate + 'T00:00:00').toLocaleDateString('de-DE');
+      document.getElementById('coupleSubtitle').textContent = `${state.coupleName} · seit ${formattedStart}`;
+      document.getElementById('movieCountBadge').textContent = `${state.movies.length} im Pool`;
+      document.getElementById('dateCountBadge').textContent = `${state.dates.length} im Pool`;
+      document.getElementById('settingsCoupleLabel').textContent = `Paar-Code: ${activeCode}`;
+      document.getElementById('startDateInput').value = state.startDate;
+    }
+
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      document.getElementById('calendarMonthLabel').textContent = `${MONTH_NAMES[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      // Montag = 0 ... Sonntag = 6
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = formatDateKey(new Date());
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      // Leere Zellen vor dem 1.
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement('div');
+        grid.appendChild(empty);
+      }
+
+      // Tage des Monats
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const entry = state.calendar[key];
+        const isToday = key === todayKey;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'relative rounded-2xl p-1 flex flex-col items-center justify-center min-h-[42px] text-sm font-bold transition active:scale-90 border',
+          entry
+            ? TAG_META[entry.tag].bg
+            : isToday
+              ? 'bg-orange-50 text-orange-600 border-orange-300'
+              : 'bg-slate-50/70 text-slate-700 border-transparent hover:border-slate-200'
+        ].join(' ');
+
+        btn.innerHTML = `
+          <span class="leading-none">${day}</span>
+          ${entry ? `<span class="text-[11px] leading-none mt-0.5">${TAG_META[entry.tag].emoji}</span>` : isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-orange-500 mt-1"></span>` : ''}
+        `;
+
+        if (entry?.note) {
+          btn.title = entry.note;
+        }
+
+        btn.addEventListener('click', () => openDayModal(key, day, month, year));
+        grid.appendChild(btn);
+      }
+    }
+
+    function openDayModal(key, day, month, year) {
+      selectedDayKey = key;
+      const entry = state.calendar[key];
+      document.getElementById('dayModalTitle').textContent = `${day}. ${MONTH_NAMES[month]} ${year}`;
+      document.getElementById('dayNoteInput').value = entry?.note || '';
+      selectedTag = entry?.tag || 'heart';
+      updateTagSelectorUI();
+      openModal('dayModal');
+    }
+
+    function updateTagSelectorUI() {
+      document.querySelectorAll('.tag-option').forEach(btn => {
+        const active = btn.dataset.tag === selectedTag;
+        btn.classList.toggle('border-orange-500', active);
+        btn.classList.toggle('bg-orange-50', active);
+        btn.classList.toggle('border-slate-100', !active);
+        btn.classList.toggle('bg-slate-50', !active);
+      });
+    }
+
+    document.querySelectorAll('.tag-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTag = btn.dataset.tag;
+        updateTagSelectorUI();
+      });
+    });
+
+    document.getElementById('saveDayBtn').addEventListener('click', () => {
+      if (!selectedDayKey) return;
+      state.calendar[selectedDayKey] = {
+        tag: selectedTag,
+        note: document.getElementById('dayNoteInput').value.trim()
+      };
+      saveCoupleData();
+      renderCalendar();
+      closeModal('dayModal');
+      showToast(`${TAG_META[selectedTag].emoji} Tag gespeichert!`);
+    });
+
+    document.getElementById('clearDayBtn').addEventListener('click', () => {
+      if (!selectedDayKey) return;
+      delete state.calendar[selectedDayKey];
+      saveCoupleData();
+      renderCalendar();
+      closeModal('dayModal');
+      showToast('Markierung entfernt.');
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      viewDate.setMonth(viewDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      viewDate.setMonth(viewDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    /***********************************************************
+     * DOODLE POOL (FILME & DATE-IDEEN)
+     ***********************************************************/
+    function openDoodle(type) {
+      activeDoodleType = type;
+      const isMovie = type === 'movies';
+      document.getElementById('doodleModalTitle').textContent = isMovie ? '🎬 Film-Pool' : '💡 Date-Ideen';
+      document.getElementById('doodleNewInput').placeholder = isMovie ? 'Neuen Film eintragen...' : 'Neue Date-Idee eintragen...';
+      document.getElementById('jumpToWheelFromDoodleBtn').textContent = isMovie ? '🎡 Film-Rad drehen' : '🎲 Date-Rad drehen';
+      renderDoodleCloud();
+      openModal('doodleModal');
+    }
+
+    function renderDoodleCloud() {
+      const items = state[activeDoodleType];
+      const cloud = document.getElementById('doodleCloud');
+      cloud.innerHTML = '';
+
+      document.getElementById('doodleFooterCount').textContent = `${items.length} ${items.length === 1 ? 'Eintrag' : 'Einträge'}`;
+
+      if (!items.length) {
+        cloud.innerHTML = `<div class="text-center text-slate-400 text-sm py-10">Noch nichts drin – füg oben etwas hinzu! ✨</div>`;
+        return;
+      }
+
+      const sizes = ['text-xl px-4 py-2', 'text-2xl px-5 py-2.5', 'text-lg px-3.5 py-2', 'text-[26px] px-5 py-2'];
+      const rotations = [-5, 3, -2, 4, -4, 2, -1, 5];
+
+      items.forEach((label, idx) => {
+        const palette = DOODLE_PALETTES[idx % DOODLE_PALETTES.length];
+        const sizeClass = sizes[(label.length + idx) % sizes.length];
+        const angle = rotations[idx % rotations.length];
+
+        const chip = document.createElement('div');
+        chip.className = `doodle-sticker relative inline-flex items-center gap-2 rounded-full border-2 shadow-sticker font-doodle font-bold leading-tight select-none ${palette} ${sizeClass}`;
+        chip.style.transform = `rotate(${angle}deg)`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = label;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.textContent = '×';
+        delBtn.setAttribute('aria-label', `${label} löschen`);
+        delBtn.className = 'w-5 h-5 rounded-full bg-white/80 hover:bg-rose-500 hover:text-white text-slate-700 text-xs font-sans font-extrabold flex items-center justify-center transition';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state[activeDoodleType].splice(idx, 1);
+          saveCoupleData();
+          renderDoodleCloud();
+          renderHeaderAndBadges();
+          showToast('Gelöscht!');
+        });
+
+        chip.appendChild(textSpan);
+        chip.appendChild(delBtn);
+        cloud.appendChild(chip);
+      });
+    }
+
+    document.getElementById('doodleAddForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('doodleNewInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state[activeDoodleType].push(val);
+      input.value = '';
+      saveCoupleData();
+      renderDoodleCloud();
+      renderHeaderAndBadges();
+      showToast(`„${val}“ hinzugefügt!`);
+    });
+
+    document.getElementById('jumpToWheelFromDoodleBtn').addEventListener('click', () => {
+      closeModal('doodleModal');
+      openWheel(activeDoodleType);
+    });
+
+    /***********************************************************
+     * GLÜCKSRAD (HTML5 CANVAS + KONFETTI)
+     ***********************************************************/
+    function openWheel(type) {
+      activeWheelType = type;
+      const isMovie = type === 'movies';
+      document.getElementById('wheelModalTitle').textContent = isMovie ? '🎡 Film-Rad' : '🎲 Date-Rad';
+      document.getElementById('wheelWinnerText').textContent = 'Tippe auf „Drehen“!';
+      document.getElementById('confettiLayer').innerHTML = '';
+      drawWheel();
+      openModal('wheelModal');
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      const ctx = canvas.getContext('2d');
+      const items = state[activeWheelType];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!items.length) {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 16px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Pool ist leer!', cx, cy);
+        return;
+      }
+
+      const sliceAngle = (Math.PI * 2) / items.length;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(currentAngle);
+
+      items.forEach((item, i) => {
+        const start = i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Text
+        ctx.save();
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+        const shortText = item.length > 15 ? item.slice(0, 14) + '…' : item;
+        ctx.fillText(shortText, radius - 16, 5);
+        ctx.restore();
+      });
+
+      // Mittelpunkt
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        layer.appendChild(piece);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 2600);
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+      const items = state[activeWheelType];
+      if (isSpinning) return;
+      if (!items.length) {
+        showToast('Bitte erst Einträge hinzufügen!');
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById('wheelWinnerText').textContent = 'Dreht sich…';
+      const spinDuration = 3400;
+      const extraSpins = Math.PI * 2 * (5 + Math.random() * 3);
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / spinDuration, 1);
+        // Ease-out cubic für flüssiges Ausrollen
+        const eased = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          // Gewinner oben (bei -PI/2) berechnen
+          const normalized = (currentAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+          const pointerAngle = (Math.PI * 1.5 - normalized + Math.PI * 2) % (Math.PI * 2);
+          const sliceAngle = (Math.PI * 2) / items.length;
+          const winnerIndex = Math.floor(pointerAngle / sliceAngle) % items.length;
+          const winner = items[winnerIndex];
+          document.getElementById('wheelWinnerText').textContent = `🎉 ${winner}`;
+          launchConfetti();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+
+    /***********************************************************
+     * LOGIN, EINSTELLUNGEN & BENACHRICHTIGUNGEN
+     ***********************************************************/
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('coupleCodeInput').value.trim().toLowerCase();
+      const name = document.getElementById('coupleNameInput').value.trim();
+      if (!code) return;
+
+      activeCode = code;
+      state = loadCoupleData(activeCode, name);
+      if (name) {
+        state.coupleName = name;
+        saveCoupleData();
+      }
+      localStorage.setItem('couple_space_last_code', activeCode);
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+
+      renderHeaderAndBadges();
+      renderCalendar();
+      showToast(`Willkommen in „${activeCode}“! ❤️`);
+    });
+
+    document.getElementById('openDateSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+    document.getElementById('openSettingsBtn').addEventListener('click', () => openModal('settingsModal'));
+
+    document.getElementById('saveStartDateBtn').addEventListener('click', () => {
+      const val = document.getElementById('startDateInput').value;
+      if (!val) return;
+      state.startDate = val;
+      saveCoupleData();
+      renderHeaderAndBadges();
+      showToast('Jahrestag gespeichert! 🔥');
+    });
+
+    document.getElementById('testNotifyBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('Benachrichtigungen werden hier nicht unterstützt.');
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+          new Notification('Unser Space ❤️', {
+            body: 'Zeit für euren nächsten Film- oder Date-Abend!'
+          });
+          showToast('Test-Ping gesendet! 🔔');
+        } else {
+          showToast('Erlaubnis wurde nicht erteilt.');
+        }
+      } catch (err) {
+        showToast('Demo-Ping aktiv (Browser-Block).');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      closeModal('settingsModal');
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showToast('Ausgeloggt – wählt einen anderen Code.');
+    });
+
+    // 4 Hauptbuttons unten
+    document.getElementById('openMoviesDoodleBtn').addEventListener('click', () => openDoodle('movies'));
+    document.getElementById('openMovieWheelBtn').addEventListener('click', () => openWheel('movies'));
+    document.getElementById('openDatesDoodleBtn').addEventListener('click', () => openDoodle('dates'));
+    document.getElementById('openDateWheelBtn').addEventListener('click', () => openWheel('dates'));
+
+    // Zuletzt genutzten Code im Login-Feld vorfüllen
+    const lastCode = localStorage.getItem('couple_space_last_code');
+    if (lastCode) {
+      document.getElementById('coupleCodeInput').value = lastCode;
+    }
+  </script>
+</body>
+</html>
